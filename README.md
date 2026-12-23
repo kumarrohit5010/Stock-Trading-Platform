@@ -4,7 +4,7 @@ This project contains three independent applications:
 
 | Folder | Application | Suggested host |
 | --- | --- | --- |
-| `backend/` | Express API, MongoDB, OTP email, and authentication | Render or Railway |
+| `backend/` | Express API, MongoDB, and authentication | Render or Railway |
 | `frontend/` | Landing pages, signup, and login | Vercel |
 | `dashboard/` | Authenticated trading dashboard | Vercel |
 
@@ -15,16 +15,12 @@ the application folder you are working with.
 
 - Node.js **20.19 or newer** and npm.
 - MongoDB, either a local instance or MongoDB Atlas.
-- Gmail SMTP credentials to send signup verification codes. Use a Gmail
-  App Password with two-step verification enabled.
 
 ## Authentication flow
 
-1. A new user submits their profile on `/signup`.
-2. The backend emails a one-time verification code. The user verifies the code
-   and sets a password to create the account.
-3. After successful signup, the user is signed in and redirected to the
-   dashboard.
+1. A new user submits their profile, email, and password on `/signup`.
+2. The backend creates the account and signs the user in.
+3. After successful signup, the user is redirected to the dashboard.
 4. Existing users sign in on `/login` with their email and password. A valid
    login opens the dashboard.
 5. The dashboard checks the authenticated session and redirects signed-out
@@ -46,7 +42,7 @@ npm install
 npm run dev
 ```
 
-Set `MONGO_URL`, `TOKEN_KEY`, `EMAIL_USER`, and `EMAIL_PASS` in `backend/.env`.
+Set `MONGO_URL` and `TOKEN_KEY` in `backend/.env`.
 The backend listens on port `3002` by default. `FRONTEND_URLS` should contain
 the frontend and dashboard origins in production, separated by commas and
 without trailing slashes. The backend health check is `/health`.
@@ -80,10 +76,6 @@ The dashboard runs on `http://localhost:3001`. Its `.env` values are:
 - `API_URL` — backend base URL.
 - `LOGIN_URL` — frontend login page URL.
 
-For signup OTP delivery, use a real Gmail address and App Password in the
-backend environment. The sample `.env.example` values are placeholders and
-must be replaced.
-
 ## Environment variables
 
 ### Backend
@@ -94,8 +86,6 @@ must be replaced.
 | `PORT` | Optional API port; defaults to `3002`. |
 | `MONGO_URL` | MongoDB connection string. |
 | `TOKEN_KEY` | Long, private secret used to sign authentication tokens. |
-| `EMAIL_USER` | Gmail address used to send signup OTP codes. |
-| `EMAIL_PASS` | Gmail App Password; do not use your regular Gmail password. |
 | `FRONTEND_URLS` | Comma-separated frontend and dashboard origins allowed by CORS. |
 
 ### Frontend and dashboard

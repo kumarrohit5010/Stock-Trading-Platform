@@ -11,122 +11,27 @@ const initialFormValues = {
   age: "",
   gender: "",
   email: "",
-  otp: "",
   password: "",
 };
 
 const Signup = () => {
-  const [step, setStep] = useState(1);
-  const [otpVerified, setOtpVerified] = useState(false);
-  const [isSendingOtp, setIsSendingOtp] = useState(false);
-  const [isVerifyingOtp, setIsVerifyingOtp] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
   const [formValues, setFormValues] = useState(initialFormValues);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const { firstName, lastName, age, gender, email, otp, password } = formValues;
+  const { firstName, lastName, age, gender, email, password } = formValues;
 
-  const handleOnChange = (e) => {
-    const { name, value } = e.target;
+  const handleOnChange = (event) => {
+    const { name, value } = event.target;
     setFormValues((currentValues) => ({
       ...currentValues,
       [name]: value,
     }));
-
-    if (name === "otp") {
-      setOtpVerified(false);
-    }
   };
 
-  const handleError = (message) =>
-    toast.error(message, {
-      position: "bottom-left",
-    });
-
-  const handleSuccess = (message) =>
-    toast.success(message, {
-      position: "bottom-right",
-    });
-
-  const sendOtp = async () => {
-    if (!firstName || !lastName || !age || !gender || !email) {
-      handleError("First name, last name, age, gender and email are required");
-      return;
-    }
-
-    setIsSendingOtp(true);
-    try {
-      const { data } = await axios.post(
-        `${API_BASE_URL}/signup/send-otp`,
-        {
-          firstName,
-          lastName,
-          age,
-          gender,
-          email,
-        },
-        { withCredentials: true }
-      );
-
-      if (data.status === "success") {
-        handleSuccess(data.message || "OTP sent to your email");
-        setStep(2);
-      } else {
-        handleError(data.message || "Unable to send OTP");
-      }
-    } catch (error) {
-      handleError(
-        error?.response?.data?.message || "Unable to send OTP right now"
-      );
-    } finally {
-      setIsSendingOtp(false);
-    }
-  };
-
-  const verifyOtp = async () => {
-    if (!otp) {
-      handleError("Enter the OTP sent to your email");
-      return;
-    }
-
-    setIsVerifyingOtp(true);
-    try {
-      const { data } = await axios.post(
-        `${API_BASE_URL}/signup/verify-otp`,
-        {
-          email,
-          otp,
-        },
-        { withCredentials: true }
-      );
-
-      if (data.status === "success") {
-        setOtpVerified(true);
-        setStep(3);
-        handleSuccess(data.message || "OTP verified successfully");
-      } else {
-        handleError(data.message || "OTP verification failed");
-      }
-    } catch (error) {
-      handleError(
-        error?.response?.data?.message || "Unable to verify OTP right now"
-      );
-    } finally {
-      setIsVerifyingOtp(false);
-    }
-  };
-
-  const createAccount = async () => {
-    if (!password) {
-      handleError("Password is required");
-      return;
-    }
-
-    if (!otpVerified) {
-      handleError("Verify the OTP before setting the password");
-      return;
-    }
-
+  const createAccount = async (event) => {
+    event.preventDefault();
     setIsSubmitting(true);
+
     try {
       const { data } = await axios.post(
         `${API_BASE_URL}/signup`,
@@ -141,199 +46,133 @@ const Signup = () => {
         { withCredentials: true }
       );
 
-      if (data.success) {
-        handleSuccess(data.message || "Signup completed successfully");
-        setFormValues(initialFormValues);
-        setOtpVerified(false);
-        setStep(1);
-        setTimeout(() => {
-          window.location.assign(DASHBOARD_URL);
-        }, 1000);
-      } else {
-        handleError(data.message || "Signup failed");
+      if (!data.success) {
+        toast.error(data.message || "Signup failed", {
+          position: "bottom-left",
+        });
+        return;
       }
+
+      toast.success(data.message || "Signup completed successfully", {
+        position: "bottom-right",
+      });
+      setFormValues(initialFormValues);
+      setTimeout(() => {
+        window.location.assign(DASHBOARD_URL);
+      }, 1000);
     } catch (error) {
-      handleError(
-        error?.response?.data?.message || "Unable to sign up right now"
+      toast.error(
+        error?.response?.data?.message || "Unable to sign up right now",
+        { position: "bottom-left" }
       );
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  const handleFormSubmit = (e) => {
-    e.preventDefault();
-
-    if (step === 1) {
-      sendOtp();
-      return;
-    }
-
-    if (step === 2) {
-      verifyOtp();
-      return;
-    }
-
-    createAccount();
-  };
-
   return (
     <div className="auth-page">
       <div className="auth-card auth-card-large">
-        <div className="auth-stepper">
-          <span>Step {step} of 3</span>
-          <p>
-            {step === 1 && "Create your profile"}
-            {step === 2 && "Verify your email"}
-            {step === 3 && "Set your password"}
-          </p>
-        </div>
+        <h2 className="auth-title">Create your account</h2>
 
-        <h2 className="auth-title">Signup Account</h2>
+        <form onSubmit={createAccount} className="auth-form">
+          <div className="auth-field">
+            <label htmlFor="firstName">First Name</label>
+            <input
+              type="text"
+              id="firstName"
+              name="firstName"
+              value={firstName}
+              placeholder="Enter your first name"
+              autoComplete="given-name"
+              onChange={handleOnChange}
+              required
+            />
+          </div>
 
-        <form onSubmit={handleFormSubmit} className="auth-form">
-          {step === 1 && (
-            <>
-              <div className="auth-field">
-                <label htmlFor="firstName">First Name</label>
-                <input
-                  type="text"
-                  id="firstName"
-                  name="firstName"
-                  value={firstName}
-                  placeholder="Enter your first name"
-                  autoComplete="given-name"
-                  onChange={handleOnChange}
-                />
-              </div>
+          <div className="auth-field">
+            <label htmlFor="lastName">Last Name</label>
+            <input
+              type="text"
+              id="lastName"
+              name="lastName"
+              value={lastName}
+              placeholder="Enter your last name"
+              autoComplete="family-name"
+              onChange={handleOnChange}
+              required
+            />
+          </div>
 
-              <div className="auth-field">
-                <label htmlFor="lastName">Last Name</label>
-                <input
-                  type="text"
-                  id="lastName"
-                  name="lastName"
-                  value={lastName}
-                  placeholder="Enter your last name"
-                  autoComplete="family-name"
-                  onChange={handleOnChange}
-                />
-              </div>
+          <div className="auth-field">
+            <label htmlFor="age">Age</label>
+            <input
+              type="number"
+              id="age"
+              name="age"
+              value={age}
+              min="13"
+              max="120"
+              placeholder="Enter your age"
+              inputMode="numeric"
+              onChange={handleOnChange}
+              required
+            />
+          </div>
 
-              <div className="auth-field">
-                <label htmlFor="age">Age</label>
-                <input
-                  type="number"
-                  id="age"
-                  name="age"
-                  value={age}
-                  min="1"
-                  max="120"
-                  placeholder="Enter your age"
-                  inputMode="numeric"
-                  onChange={handleOnChange}
-                />
-              </div>
+          <div className="auth-field">
+            <label htmlFor="gender">Gender</label>
+            <select
+              id="gender"
+              name="gender"
+              value={gender}
+              onChange={handleOnChange}
+              required
+            >
+              <option value="">Select gender</option>
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+              <option value="Other">Other</option>
+              <option value="Prefer not to say">Prefer not to say</option>
+            </select>
+          </div>
 
-              <div className="auth-field">
-                <label htmlFor="gender">Gender</label>
-                <select
-                  id="gender"
-                  name="gender"
-                  value={gender}
-                  onChange={handleOnChange}
-                >
-                  <option value="">Select gender</option>
-                  <option value="Male">Male</option>
-                  <option value="Female">Female</option>
-                  <option value="Other">Other</option>
-                  <option value="Prefer not to say">Prefer not to say</option>
-                </select>
-              </div>
+          <div className="auth-field">
+            <label htmlFor="email">Email</label>
+            <input
+              type="email"
+              id="email"
+              name="email"
+              value={email}
+              placeholder="Enter your email"
+              autoComplete="email"
+              onChange={handleOnChange}
+              required
+            />
+          </div>
 
-              <div className="auth-field">
-                <label htmlFor="email">Email</label>
-                <input
-                  type="email"
-                  id="email"
-                  name="email"
-                  value={email}
-                  placeholder="Enter your email"
-                  autoComplete="email"
-                  onChange={handleOnChange}
-                />
-              </div>
+          <div className="auth-field">
+            <label htmlFor="password">Password</label>
+            <input
+              type="password"
+              id="password"
+              name="password"
+              value={password}
+              placeholder="Create a password"
+              autoComplete="new-password"
+              minLength="6"
+              onChange={handleOnChange}
+              required
+            />
+          </div>
 
-              <button
-                type="submit"
-                className="auth-button"
-                disabled={isSendingOtp}
-              >
-                {isSendingOtp ? "Sending OTP..." : "Next"}
-              </button>
-            </>
-          )}
-
-          {step === 2 && (
-            <>
-              <div className="auth-summary">
-                <p>{`${firstName} ${lastName}`.trim()}</p>
-                <span>{email}</span>
-              </div>
-
-              <div className="auth-field">
-                <label htmlFor="otp">OTP</label>
-                <input
-                  type="text"
-                  id="otp"
-                  name="otp"
-                  value={otp}
-                  placeholder="Enter the OTP sent to your email"
-                  inputMode="numeric"
-                  autoComplete="one-time-code"
-                  onChange={handleOnChange}
-                />
-              </div>
-
-              <button
-                type="submit"
-                className="auth-button"
-                disabled={isVerifyingOtp}
-              >
-                {isVerifyingOtp ? "Verifying..." : "Verify OTP"}
-              </button>
-            </>
-          )}
-
-          {step === 3 && (
-            <>
-              <div className="auth-summary">
-                <p>{`${firstName} ${lastName}`.trim()}</p>
-                <span>{email}</span>
-              </div>
-
-              <div className="auth-field">
-                <label htmlFor="password">Password</label>
-                <input
-                  type="password"
-                  id="password"
-                  name="password"
-                  value={password}
-                  placeholder="Set your password"
-                  autoComplete="new-password"
-                  onChange={handleOnChange}
-                />
-              </div>
-
-              <button
-                type="submit"
-                className="auth-button"
-                disabled={isSubmitting}
-              >
-                {isSubmitting ? "Creating account..." : "Create Account"}
-              </button>
-            </>
-          )}
+          <button
+            type="submit"
+            className="auth-button"
+            disabled={isSubmitting}
+          >
+            {isSubmitting ? "Creating account..." : "Create Account"}
+          </button>
 
           <span className="auth-switch">
             Already have an account? <Link to="/login">Login</Link>

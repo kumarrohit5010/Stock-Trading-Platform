@@ -3,9 +3,7 @@ const {
   currentUser,
   login,
   logout,
-  sendSignupOtp,
   signup,
-  verifySignupOtp,
 } = require("../Controllers/AuthController");
 
 const router = express.Router();
@@ -23,15 +21,7 @@ router.post("/login", login);
 // Logout user
 router.post("/logout", logout);
 
-// ================= SIGNUP + OTP FLOW =================
-
-// Step 1: send OTP
-router.post("/signup/send-otp", sendSignupOtp);
-
-// Step 2: verify OTP
-router.post("/signup/verify-otp", verifySignupOtp);
-
-// Step 3: create account
+// Create account and sign the new user in.
 router.post("/signup", signup);
 
 module.exports = router;
