@@ -2230,3 +2230,146 @@ input {
   }
 }
 
+.orders-page {
+  width: 100%;
+}
+
+.orders-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 24px;
+}
+
+.orders-eyebrow {
+  margin: 0 0 7px;
+  color: var(--dashboard-accent);
+  font-size: 0.7rem;
+  font-weight: 750;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.orders-heading h1 {
+  margin: 0;
+  color: var(--dashboard-ink);
+  font-size: 1.8rem;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+}
+
+.orders-description {
+  margin: 7px 0 0;
+  color: var(--dashboard-muted);
+  font-size: 0.86rem;
+}
+
+.orders-count {
+  padding: 8px 12px;
+  border: 1px solid var(--dashboard-line);
+  border-radius: 999px;
+  background: #fff;
+  color: #64748b;
+  font-size: 0.76rem;
+  font-weight: 650;
+}
+
+.orders-table table {
+  min-width: 700px;
+}
+
+.orders-table th,
+.orders-table td {
+  text-align: left;
+}
+
+.orders-table th:nth-child(n + 3),
+.orders-table td:nth-child(n + 3) {
+  text-align: right;
+}
+
+.orders-instrument {
+  color: var(--dashboard-ink) !important;
+  font-weight: 650 !important;
+}
+
+.order-side {
+  display: inline-flex;
+  min-width: 54px;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 9px;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 750;
+  letter-spacing: 0.04em;
+}
+
+.order-side-buy {
+  background: #e8f7f1;
+  color: #16866a;
+}
+
+.order-side-sell {
+  background: #fff0f1;
+  color: #ce4854;
+}
+
+.orders-state {
+  display: flex;
+  min-height: 260px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 30px;
+  border: 1px solid var(--dashboard-line);
+  border-radius: 15px;
+  background: #fff;
+  color: var(--dashboard-muted);
+  text-align: center;
+}
+
+.orders-state-error {
+  min-height: 120px;
+  border-color: #f3d4d7;
+  background: #fff9f9;
+  color: #b83d4b;
+  font-size: 0.88rem;
+}
+
+.orders-empty-icon {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  border-radius: 15px;
+  background: #edf4ff;
+  color: var(--dashboard-accent);
+  font-size: 1.7rem;
+  font-weight: 600;
+}
+
+.orders-empty h2 {
+  margin: 15px 0 4px;
+  color: var(--dashboard-ink);
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.orders-empty p {
+  margin: 0 0 16px;
+  color: var(--dashboard-muted);
+  font-size: 0.82rem;
+}
+
+@media (max-width: 640px) {
+  .orders-heading {
+    align-items: flex-start;
+  }
+
+  .orders-heading h1 {
+    font-size: 1.6rem;
+  }
+}
+

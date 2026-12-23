@@ -400,6 +400,13 @@
   font-size: 0.85rem;
 }
 
+.order-dialog .order-submit-error {
+  margin: 14px 0 0;
+  color: #c7404d;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
 .order-dialog .buttons.order-dialog-actions {
   position: static;
   justify-content: flex-end;
@@ -460,6 +467,12 @@
 .order-dialog button:focus-visible {
   outline: 3px solid rgba(53, 111, 224, 0.25);
   outline-offset: 2px;
+}
+
+.order-dialog button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+  transform: none;
 }
 
 @keyframes order-dialog-enter {

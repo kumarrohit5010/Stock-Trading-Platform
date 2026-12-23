@@ -57,10 +57,50 @@ app.get("/allPositions", async (req, res) => {
   res.json(await PositionsModel.find({}));
 });
 
+app.get("/allOrders", async (req, res) => {
+  try {
+    const orders = await OrdersModel.find({}).sort({
+      createdAt: -1,
+      _id: -1,
+    });
+    res.json(orders);
+  } catch (error) {
+    console.error("Failed to load orders:", error.message);
+    res.status(500).json({ message: "Failed to load orders" });
+  }
+});
+
 app.post("/newOrder", async (req, res) => {
   const { name, qty, price, mode } = req.body || {};
-  await new OrdersModel({ name, qty, price, mode }).save();
-  res.send("Order saved!");
+  const quantity = Number(qty);
+  const orderPrice = Number(price);
+  const orderMode = String(mode || "").toUpperCase();
+
+  if (
+    typeof name !== "string" ||
+    !name.trim() ||
+    !Number.isInteger(quantity) ||
+    quantity < 1 ||
+    !Number.isFinite(orderPrice) ||
+    orderPrice <= 0 ||
+    !["BUY", "SELL"].includes(orderMode)
+  ) {
+    return res.status(400).json({ message: "Invalid order details" });
+  }
+
+  try {
+    const order = await new OrdersModel({
+      name: name.trim(),
+      qty: quantity,
+      price: orderPrice,
+      mode: orderMode,
+    }).save();
+
+    res.status(201).json(order);
+  } catch (error) {
+    console.error("Failed to save order:", error.message);
+    res.status(500).json({ message: "Failed to save order" });
+  }
 });
 
 const PORT = process.env.PORT || 3002;
